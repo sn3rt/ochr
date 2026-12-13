@@ -231,6 +231,13 @@ pub struct Schemes {
     pub light: Option<ThemeScheme>,
 }
 
+/// Both polarity schemes always retained for visual previews (never serialized to JSON/Lua).
+#[derive(Debug, Clone)]
+pub struct PreviewSchemes {
+    pub dark: ThemeScheme,
+    pub light: ThemeScheme,
+}
+
 /// Complete generated palette artifact ready for JSON serialization and PNG rendering.
 #[derive(Debug, Clone, Serialize)]
 pub struct GeneratedPalette {
@@ -238,6 +245,8 @@ pub struct GeneratedPalette {
     pub seeds: SeedsJson,
     pub ramps: Ramps,
     pub schemes: Schemes,
+    #[serde(skip)]
+    pub preview: PreviewSchemes,
 }
 
 /// Raw sRGB swatches extracted directly from a `ThemeScheme` for PNG table layout.
@@ -340,24 +349,22 @@ pub fn generate_palette(
         info: info_seed,
     };
 
+    let dark_scheme = build_scheme(true, &seeds, &semantic_seeds, &config);
+    let light_scheme = build_scheme(false, &seeds, &semantic_seeds, &config);
+
     let dark = match config.mode {
-        PolarityMode::Dark | PolarityMode::Both => Some(build_scheme(
-            true,
-            &seeds,
-            &semantic_seeds,
-            &config,
-        )),
+        PolarityMode::Dark | PolarityMode::Both => Some(dark_scheme.clone()),
         PolarityMode::Light => None,
     };
 
     let light = match config.mode {
-        PolarityMode::Light | PolarityMode::Both => Some(build_scheme(
-            false,
-            &seeds,
-            &semantic_seeds,
-            &config,
-        )),
+        PolarityMode::Light | PolarityMode::Both => Some(light_scheme.clone()),
         PolarityMode::Dark => None,
+    };
+
+    let preview = PreviewSchemes {
+        dark: dark_scheme,
+        light: light_scheme,
     };
 
     let seeds_json = SeedsJson {
@@ -387,6 +394,7 @@ pub fn generate_palette(
         seeds: seeds_json,
         ramps,
         schemes: Schemes { dark, light },
+        preview,
     }
 }
 

@@ -143,36 +143,39 @@ fn extraction_is_deterministic() {
 }
 
 #[test]
-fn png_table_renders_framed_labeled_sheet() {
+fn png_table_always_shows_dark_and_light_bands() {
     let img = synthetic_sunset_image();
+
+    // Even when generating with `--mode dark`, the PNG still renders both dark (top)
+    // and light (bottom) scheme previews on their respective backgrounds.
     let seeds = analyze_image(&img, Path::new("sunset.png"), 16, 1.0).unwrap();
-    let palette = generate_palette("sunset.png".into(), seeds, GenerationConfig::default());
+    let palette = generate_palette(
+        "sunset.png".into(),
+        seeds,
+        GenerationConfig {
+            mode: PolarityMode::Dark,
+            ..GenerationConfig::default()
+        },
+    );
+
+    assert!(palette.schemes.dark.is_some());
+    assert!(palette.schemes.light.is_none());
 
     let rows = collect_table_rows(&palette);
     // 9 ramps + 3 rows for dark + 3 rows for light = 15 rows.
     assert_eq!(rows.len(), 15);
 
     let rendered = render_palette_table(&palette, 64);
-    assert!(rendered.width() > 1100);
-    assert!(rendered.height() > 1100);
+    assert!(rendered.width() > 900);
+    assert!(rendered.height() > 500);
 
-    // Outer top-left corner should be the dark canvas frame (not white neutral[25]).
-    let corner = rendered.get_pixel(4, 4);
-    assert!(corner[0] < 60 && corner[1] < 60 && corner[2] < 60);
+    // Top band background is dark.
+    let top_corner = rendered.get_pixel(4, 4);
+    assert!(top_corner[0] < 60 && top_corner[1] < 60 && top_corner[2] < 60);
 
-    // Light-only mode uses a light canvas frame.
-    let light_seeds = analyze_image(&img, Path::new("sunset.png"), 16, 1.0).unwrap();
-    let light_only = generate_palette(
-        "sunset.png".into(),
-        light_seeds,
-        GenerationConfig {
-            mode: PolarityMode::Light,
-            ..GenerationConfig::default()
-        },
-    );
-    let light_img = render_palette_table(&light_only, 64);
-    let light_corner = light_img.get_pixel(4, 4);
-    assert!(light_corner[0] > 220 && light_corner[1] > 220 && light_corner[2] > 220);
+    // Bottom band background is light.
+    let bottom_corner = rendered.get_pixel(4, rendered.height() - 5);
+    assert!(bottom_corner[0] > 220 && bottom_corner[1] > 220 && bottom_corner[2] > 220);
 }
 
 #[test]
