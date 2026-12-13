@@ -10,7 +10,7 @@ An image-to-palette generator written in Rust, built to feed downstream theme ge
   - **Dark & light mode schemes** (`--mode dark|light|both`): layered surfaces, foregrounds, borders, accent interactive states (`base`, `hover`, `active`, `container`, `on_base`, `on_container`), semantic roles, and hue-harmonized **ANSI-16** terminal colors.
   - **Contrast guarantees & metadata**: WCAG 2.1 contrast ratios/grades and APCA `Lc` values computed and verified for foregrounds, accents, and ANSI colors.
   - **Rich color values**: Every token includes `hex`, `rgb`, `hsl`, and `oklch`.
-- **Table PNG preview**: A clean edge-to-edge color grid table of all ramps and active mode rows.
+- **Labeled Table PNG preview**: A framed, anti-aliased palette specimen sheet with rounded swatches, row & column headers, and contrast-matched `#rrggbb` hex codes.
 
 ## Development Environment (Nix + direnv)
 

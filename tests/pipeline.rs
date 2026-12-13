@@ -143,7 +143,7 @@ fn extraction_is_deterministic() {
 }
 
 #[test]
-fn png_table_has_exact_row_and_column_geometry() {
+fn png_table_renders_framed_labeled_sheet() {
     let img = synthetic_sunset_image();
     let seeds = analyze_image(&img, Path::new("sunset.png"), 16, 1.0).unwrap();
     let palette = generate_palette("sunset.png".into(), seeds, GenerationConfig::default());
@@ -153,13 +153,26 @@ fn png_table_has_exact_row_and_column_geometry() {
     assert_eq!(rows.len(), 15);
 
     let rendered = render_palette_table(&palette, 64);
-    assert_eq!(rendered.width(), 768);
-    assert_eq!(rendered.height(), 15 * 64);
+    assert!(rendered.width() > 1100);
+    assert!(rendered.height() > 1100);
 
-    // Top-left cell matches neutral[25].
-    let neutral_25 = palette.ramps.neutral.stops[0].1;
-    let px = rendered.get_pixel(10, 10);
-    assert_eq!([px[0], px[1], px[2]], [neutral_25.r, neutral_25.g, neutral_25.b]);
+    // Outer top-left corner should be the dark canvas frame (not white neutral[25]).
+    let corner = rendered.get_pixel(4, 4);
+    assert!(corner[0] < 60 && corner[1] < 60 && corner[2] < 60);
+
+    // Light-only mode uses a light canvas frame.
+    let light_seeds = analyze_image(&img, Path::new("sunset.png"), 16, 1.0).unwrap();
+    let light_only = generate_palette(
+        "sunset.png".into(),
+        light_seeds,
+        GenerationConfig {
+            mode: PolarityMode::Light,
+            ..GenerationConfig::default()
+        },
+    );
+    let light_img = render_palette_table(&light_only, 64);
+    let light_corner = light_img.get_pixel(4, 4);
+    assert!(light_corner[0] > 220 && light_corner[1] > 220 && light_corner[2] > 220);
 }
 
 #[test]

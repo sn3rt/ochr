@@ -1,0 +1,4 @@
+Bundled fonts used for PNG palette table labels:
+
+- OpenSans-Semibold.ttf: Apache License 2.0 (Steve Matteson / Google Fonts)
+- LiberationMono-Regular.ttf: SIL Open Font License 1.1 (Red Hat / Liberation Fonts)
