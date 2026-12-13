@@ -21,5 +21,14 @@ pub fn generate_from_image_path(
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_else(|| input_path.to_string_lossy().into_owned());
 
-    Ok(generate_palette(source_name, seeds, config))
+    // Absolute, so the path still means the same file wherever the palette is
+    // read from. Falls back to the path as given if it can't be resolved.
+    let source_path = std::fs::canonicalize(input_path)
+        .unwrap_or_else(|_| input_path.to_path_buf())
+        .to_string_lossy()
+        .into_owned();
+
+    let mut palette = generate_palette(source_name, seeds, config);
+    palette.meta.source_path = Some(source_path);
+    Ok(palette)
 }

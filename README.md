@@ -44,3 +44,21 @@ ochr wallpaper.jpg \
 ```
 
 Run `ochr --help` for the full CLI reference.
+
+### Lua output
+
+`--lua palette.lua` also writes the palette as a Lua module, for configs that
+are Lua themselves:
+
+```lua
+local P = require("palette")
+P.s.surfaces.background   -- "#14181d": every color is its hex string
+P.ramps.primary[500]      -- ramp stops are numeric keys
+P.mode                    -- "dark" or "light": the scheme `P.s` is
+P.meta.source_path        -- the image's absolute path, e.g. for a wallpaper
+```
+
+`P.s` is the only scheme generated or, with `--mode both`, the one the image
+suggests; both stay under `P.schemes`. Contrast metadata and the `rgb`/`hsl`/
+`oklch` forms are left out (they are in the JSON). `meta.source_path` is in the
+JSON too (schema 1.1.0).

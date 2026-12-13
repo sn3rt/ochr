@@ -6,6 +6,7 @@ use clap::{Parser, ValueEnum};
 use ochr::error::{OchrError, Result};
 use ochr::generate_from_image_path;
 use ochr::output::json::write_palette_json;
+use ochr::output::lua::write_palette_lua;
 use ochr::output::png::write_palette_png;
 use ochr::palette::{ContrastLevel, GenerationConfig, PolarityMode};
 
@@ -55,6 +56,10 @@ struct Cli {
     /// Output PNG table file path (defaults to `<input_stem>.palette.png`).
     #[arg(short = 'p', long = "png")]
     png: Option<PathBuf>,
+
+    /// Also write the palette as a Lua module (`return`s a table) to this path.
+    #[arg(short = 'l', long = "lua")]
+    lua: Option<PathBuf>,
 
     /// Skip writing the JSON output file.
     #[arg(long)]
@@ -142,6 +147,11 @@ fn run(cli: Cli) -> Result<()> {
             .unwrap_or_else(|| PathBuf::from(format!("{stem}.palette.json")));
         write_palette_json(&palette, &json_path, cli.compact)?;
         println!("JSON palette -> {}", json_path.display());
+    }
+
+    if let Some(lua_path) = &cli.lua {
+        write_palette_lua(&palette, lua_path)?;
+        println!("Lua palette  -> {}", lua_path.display());
     }
 
     if !cli.no_png {

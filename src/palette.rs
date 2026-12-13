@@ -8,7 +8,7 @@ use crate::color::{
 };
 use crate::extract::{ExtractedClusterJson, ImageStats, PaletteSeeds};
 
-pub const SCHEMA_VERSION: &str = "1.0.0";
+pub const SCHEMA_VERSION: &str = "1.1.0";
 
 /// Ordered 12-step tonal ramp stops from lightest (`25`) to darkest (`950`).
 pub const RAMP_STOPS: [(&str, f64, f64); 12] = [
@@ -66,7 +66,12 @@ impl Default for GenerationConfig {
 pub struct PaletteMeta {
     pub schema_version: &'static str,
     pub generator: &'static str,
+    /// The image's file name.
     pub source_image: String,
+    /// The image's absolute path, when the palette was made from a file
+    /// (`generate_from_image_path`); a theme can point a wallpaper at it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_path: Option<String>,
     pub config: GenerationConfig,
     pub image_stats: ImageStats,
 }
@@ -368,6 +373,7 @@ pub fn generate_palette(
         schema_version: SCHEMA_VERSION,
         generator: "ochr",
         source_image,
+        source_path: None,
         config: GenerationConfig {
             harmonize: round_to(h_strength, 3),
             chroma_boost: round_to(boost, 3),
